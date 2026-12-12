@@ -1,0 +1,13 @@
+{
+  "title": "MBHTC: code and data for the Mixed-Basis Hyper Tetra-Cell",
+  "upload_type": "software",
+  "description": "Code, data and validation suite for the paper 'The Mixed-Basis Hyper Tetra-Cell: giving each cell node its own hypercube basis shortens a hybrid interconnection network' (submitted to The Journal of Supercomputing). Builds the mixed-basis hybrid networks, checks their properties, runs the routing and broadcasting algorithms, simulates them, and recomputes every number in the paper.",
+  "creators": [
+    {"name": "Alsaraireh, Saleem", "affiliation": "Middle East University, Amman, Jordan"},
+    {"name": "Alhawari, Asem", "affiliation": "Middle East University, Amman, Jordan"},
+    {"name": "Altarawni, Musab", "affiliation": "Middle East University, Amman, Jordan"}
+  ],
+  "license": "MIT",
+  "keywords": ["interconnection network", "hybrid hypercube", "Cayley graph", "routing", "broadcasting", "simulation"],
+  "access_right": "open"
+}

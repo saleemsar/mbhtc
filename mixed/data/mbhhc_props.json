@@ -1,0 +1,85 @@
+{
+ "matchings": 4,
+ "cell_gossip_steps": 3,
+ "cell_gossip_vol": 5,
+ "cell_bcast_3_steps_from_every_node": true,
+ "4": {
+  "N": 96,
+  "D": 4,
+  "L": 2.6736842105263157,
+  "vt": true,
+  "two_pair_exact": true,
+  "two_pair_bad": 0,
+  "o2a_steps": 7,
+  "o2a_ok": true,
+  "a2a_steps": 7,
+  "a2a_ok": true,
+  "a2a_vol": 95,
+  "degree": [
+   7
+  ],
+  "links": 336,
+  "kappa": 7,
+  "bis": [
+   80,
+   "Optimal"
+  ]
+ },
+ "5": {
+  "N": 192,
+  "D": 5,
+  "L": 2.9842931937172774,
+  "vt": true,
+  "two_pair_exact": true,
+  "two_pair_bad": 0,
+  "o2a_steps": 8,
+  "o2a_ok": true,
+  "a2a_steps": 8,
+  "a2a_ok": true,
+  "a2a_vol": 191,
+  "degree": [
+   8
+  ],
+  "links": 768,
+  "kappa": 8
+ },
+ "6": {
+  "N": 384,
+  "D": 5,
+  "L": 3.2323759791122715,
+  "vt": true,
+  "two_pair_exact": true,
+  "two_pair_bad": 0,
+  "o2a_steps": 9,
+  "o2a_ok": true,
+  "a2a_steps": 9,
+  "a2a_ok": true,
+  "a2a_vol": 383
+ },
+ "7": {
+  "N": 768,
+  "D": 5,
+  "L": 3.530638852672751,
+  "vt": true,
+  "two_pair_exact": true,
+  "two_pair_bad": 0,
+  "o2a_steps": 10,
+  "o2a_ok": true,
+  "a2a_steps": 10,
+  "a2a_ok": true,
+  "a2a_vol": 767
+ },
+ "8": {
+  "N": 1536,
+  "D": 5,
+  "L": 3.7811074918566776,
+  "vt": true,
+  "two_pair_exact": true,
+  "two_pair_bad": 0,
+  "o2a_steps": 11,
+  "o2a_ok": true,
+  "a2a_steps": 11,
+  "a2a_ok": true,
+  "a2a_vol": 1535
+ }
+}

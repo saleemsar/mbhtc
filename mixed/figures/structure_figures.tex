@@ -1,0 +1,11 @@
+\documentclass[a4paper]{article}\usepackage[margin=1.6cm]{geometry}\usepackage{graphicx}\pagestyle{empty}
+\begin{document}\noindent{\Large\bfseries Mixed-basis Hyper Tetra-Cell: structure and communication (m = 4, N = 192)}\par\medskip
+\begin{center}\includegraphics[width=\textwidth]{fig_cell_rule.pdf}\end{center}\noindent\small\textbf{Figure 1.} Cell and wiring rule. Each node keeps the 3 cell links of the truncated tetrahedron and has 4 group links; node $(i,j)$ flips the bit sets shown.\par\bigskip
+\begin{center}\includegraphics[width=\textwidth]{fig_shape.pdf}\end{center}\noindent\small\textbf{Figure 2.} The shape around one group. Standard wiring (as in HHC) spends the 48 group links on 4 neighbouring groups; mixed bases spread the same 48 links over 14 groups.\par\bigskip
+\newpage
+\begin{center}\includegraphics[width=\textwidth]{fig_views.pdf}\end{center}\noindent\small\textbf{Figure 3.} The 16 groups as seen by different cell nodes: each node sees a 4-cube, but each in a different basis.\par\bigskip
+\begin{center}\includegraphics[width=\textwidth]{fig_route.pdf}\end{center}\noindent\small\textbf{Figure 4.} One-to-one routing: move in the cell to the best column, flip bits in that column's basis, move to the target.\par\bigskip
+\newpage
+\begin{center}\includegraphics[width=\textwidth]{fig_o2a.pdf}\end{center}\noindent\small\textbf{Figure 5.} One-to-all broadcasting in 8 steps = $\lceil\log_2 192\rceil$, the single-port minimum.\par\bigskip
+\begin{center}\includegraphics[width=\textwidth]{fig_a2a.pdf}\end{center}\noindent\small\textbf{Figure 6.} All-to-all broadcasting in 9 steps: 4 column exchanges, then 5 cell exchanges.\par\bigskip
+\end{document}

@@ -1,0 +1,488 @@
+<title>MBHTC Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: lab notebook; tab bar, then each tab = a large interactive drawing beside a narration column */
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --fg:#16202b; --muted:#5b6674; --line:#d9dee5; --faint:#e9ecf0;
+  --mb:#2a78d6; --mb-soft:#e6f0fb; --hhc:#e0622e; --hhc-soft:#fcebe2; --cq:#7a5fc9; --hq:#8a8f97;
+  --k0:#2a78d6; --k1:#e0622e; --k2:#7a5fc9; --k3:#169b6b; --done:#169b6b; --node:#ffffff; --edge:#b9c1cb;
+  --display:"Source Serif 4", Georgia, serif; --body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --panel:#161d25; --fg:#e6ebf1; --muted:#9aa6b4; --line:#2a3440; --faint:#1f2831;
+  --mb:#5aa2f0; --mb-soft:#1b2e45; --hhc:#f08a5d; --hhc-soft:#3a2419; --cq:#a48cf0; --hq:#a3a9b2;
+  --k0:#5aa2f0; --k1:#f08a5d; --k2:#a48cf0; --k3:#3cc28f; --done:#3cc28f; --node:#1d2630; --edge:#3d4956; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --panel:#161d25; --fg:#e6ebf1; --muted:#9aa6b4; --line:#2a3440; --faint:#1f2831;
+  --mb:#5aa2f0; --mb-soft:#1b2e45; --hhc:#f08a5d; --hhc-soft:#3a2419; --cq:#a48cf0; --hq:#a3a9b2;
+  --k0:#5aa2f0; --k1:#f08a5d; --k2:#a48cf0; --k3:#3cc28f; --done:#3cc28f; --node:#1d2630; --edge:#3d4956; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14px;line-height:1.5;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:14px}
+header h1{font-family:var(--display);font-size:clamp(24px,3.4vw,32px);margin:0;line-height:1.15;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--muted);max-width:90ch}
+nav{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px}
+nav a{padding:7px 12px;border-radius:6px;color:var(--fg);text-decoration:none;font-weight:500;border:1px solid transparent}
+nav a .n{font-family:var(--mono);color:var(--muted);margin-right:6px}
+nav a[aria-current="page"]{background:var(--panel);border-color:var(--line);color:var(--mb)}
+nav a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--mb);outline-offset:2px}
+.tab{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.tab{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.card h2{font-family:var(--display);font-size:19px;margin:0 0 6px;text-wrap:balance}
+.card h3{font-size:13px;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.card p{margin:6px 0}
+.card ul,.card ol{margin:6px 0;padding-left:20px}.card li{margin:3px 0}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ctrl label{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+button,select{font:inherit;font-size:13px;padding:5px 11px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button.on{background:var(--mb);border-color:var(--mb);color:#fff}
+button.primary{background:var(--mb);border-color:var(--mb);color:#fff}
+input[type=range]{accent-color:var(--mb)}
+svg{display:block;width:100%;height:auto}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.chip{display:inline-block;padding:1px 7px;border-radius:999px;font-family:var(--mono);font-size:12px;border:1px solid var(--line)}
+.narr{background:var(--faint);border-radius:8px;padding:10px 12px;min-height:64px;font-size:13.5px}
+.narr b{color:var(--mb)}
+.steps{font-size:13px;max-height:260px;overflow:auto;padding-left:0;list-style:none;margin:6px 0}
+.steps li{padding:4px 8px;border-radius:6px}
+.steps li.cur{background:var(--mb-soft)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0}
+.kpi{border-top:2px solid var(--line);padding-top:4px}
+.kpi .v{font-family:var(--display);font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi.mb{border-color:var(--mb)} .kpi.mb .v{color:var(--mb)} .kpi.hhc{border-color:var(--hhc)} .kpi.hhc .v{color:var(--hhc)}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:640px){.race{grid-template-columns:1fr}}
+.race canvas{width:100%;height:auto;display:block;border-radius:8px;background:var(--faint)}
+.race h4{margin:0 0 4px;font-size:13.5px}
+table{border-collapse:collapse;font-size:13px;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.tablewrap{overflow-x:auto}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12.5px;margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:14px;height:3px;border-radius:2px;display:inline-block}
+.bar{height:8px;background:var(--faint);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mb);width:0}
+svg text{fill:var(--fg);font-family:var(--body)}
+.nd{fill:var(--node);stroke:var(--fg);stroke-width:1;cursor:pointer}
+.nd.hl{stroke-width:2.2}
+.small{font-size:12.5px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>MBHTC Lab: how the Mixed-Basis Hyper Tetra-Cell works</h1>
+  <p>Every drawing on this page is built from the real network of the paper (the same bases, schedules and simulation model). Use the tabs in order: the structure, how a message is routed, how broadcasting works, a live simulation race against HHC, and a full load sweep that reruns the paper's experiment in your browser.</p>
+</header>
+<nav id="nav">
+  <a href="#structure"><span class="n">1</span>Structure</a>
+  <a href="#routing"><span class="n">2</span>Routing</a>
+  <a href="#broadcast"><span class="n">3</span>Broadcasting</a>
+  <a href="#race"><span class="n">4</span>Live race vs HHC</a>
+  <a href="#sweep"><span class="n">5</span>Load sweep</a>
+</nav>
+
+<!-- 1 STRUCTURE -->
+<section class="tab" id="t-structure">
+  <div class="card">
+    <div class="ctrl">
+      <label>Group links <button id="sWireMB" class="on">MBHTC</button><button id="sWireStd">Standard (every pair: bits 0,1,2,3)</button></label>
+    </div>
+    <div class="ctrl" id="sPairs"><span class="small muted">Show the links of node pair:</span></div>
+    <svg id="sNet" viewBox="0 0 760 612" aria-label="MBHTC with 192 nodes: 16 groups of 12 nodes"></svg>
+    <div class="legend" id="sLegend"></div>
+  </div>
+  <div class="card">
+    <h2>One network, 16 groups of 12 nodes</h2>
+    <p>Each small triangle cluster is one <b>group</b>: a copy of the cell, the truncated tetrahedron with 12 nodes. Node <span class="mono">(i,j)</span> sits in triangle <span class="mono">i</span>; the dashed link joins it to its partner <span class="mono">(j,i)</span>. The 4-bit label under a group is its address; bit <span class="mono">c</span> belongs to triangle <span class="mono">c</span>.</p>
+    <p>Every node has <b>3 cell links</b> and <b>4 group links</b> (degree 7, N = 192). A group link of node <span class="mono">(g,(i,j))</span> flips a set of bits of the address and lands on the partner node: <span class="mono">(g⊕s,(j,i))</span>.</p>
+    <h3>The idea</h3>
+    <p>With <b>standard</b> wiring every pair flips single bits {0},{1},{2},{3}, so all 12 nodes of a group reach the same 4 neighbouring groups: 48 links, 12 in parallel to each neighbour. In <b>MBHTC</b> every pair flips its own four bit-sets (its own basis), so the same 48 links reach many more groups.</p>
+    <div class="narr" id="sNarr"></div>
+    <h3>Try</h3>
+    <ul class="small"><li>Switch between MBHTC and Standard and watch where the links of one pair go.</li><li>Click any node to see its 7 neighbours and the bits each group link flips.</li></ul>
+  </div>
+</section>
+
+<!-- 2 ROUTING -->
+<section class="tab" id="t-routing" hidden>
+  <div class="card">
+    <div class="ctrl">
+      <label>From <select id="rSg"></select><select id="rSx"></select></label>
+      <label>to <select id="rDg"></select><select id="rDx"></select></label>
+      <button class="primary" id="rPlay">Play route</button><button id="rRand">Random pair</button><button id="rFar">Hard pair</button>
+    </div>
+    <svg id="rNet" viewBox="0 0 760 612" aria-label="Route of a message through MBHTC"></svg>
+  </div>
+  <div class="card">
+    <h2>One-to-one routing</h2>
+    <p>A message may move inside a group along <b>cell links</b>, or jump between groups along the <b>group links</b> of the pair it is standing on. Each jump flips one basis vector of that pair. Because the six pairs have different bases, the router chooses the pair whose basis writes the address difference with the fewest vectors.</p>
+    <p>The paper's rule needs at most <b>two pairs</b>: walk to pair p, flip some vectors of p's basis, walk to pair q, flip the rest, walk to the target. For every pair of nodes up to 1536 nodes this gave a shortest path.</p>
+    <div class="kpis"><div class="kpi mb"><div class="v" id="rHops">–</div><div class="l">hops in MBHTC</div></div><div class="kpi"><div class="v" id="rStd">–</div><div class="l">same pair, standard links</div></div></div>
+    <div class="narr" id="rNarr"></div>
+    <ol class="steps" id="rSteps"></ol>
+    <h3>All pairs at N = 192</h3>
+    <svg id="rHist" viewBox="0 0 420 170" aria-label="Distance distribution"></svg>
+    <p class="small muted">Share of node pairs at each distance. HHC with 192 nodes has degree 8; MBHTC has degree 7.</p>
+  </div>
+</section>
+
+<!-- 3 BROADCAST -->
+<section class="tab" id="t-broadcast" hidden>
+  <div class="card">
+    <div class="ctrl">
+      <label>Operation <button id="bO2A" class="on">One-to-all</button><button id="bA2A">All-to-all</button></label>
+      <label id="bSrcL">source node in group 0000 <select id="bSrc"></select></label>
+    </div>
+    <div class="ctrl"><button id="bPrev">◀ Step back</button><button class="primary" id="bPlay">Play</button><button id="bNext">Step ▶</button><button id="bReset">Reset</button><span class="small muted" id="bCount"></span></div>
+    <svg id="bNet" viewBox="0 0 760 612" aria-label="Broadcasting in MBHTC"></svg>
+  </div>
+  <div class="card">
+    <h2 id="bTitle">One-to-all broadcasting</h2>
+    <div id="bIntro"></div>
+    <div class="narr" id="bNarr"></div>
+    <div class="kpis"><div class="kpi mb"><div class="v" id="bK1">–</div><div class="l" id="bK1l"></div></div><div class="kpi"><div class="v" id="bK2">–</div><div class="l" id="bK2l"></div></div></div>
+    <h3>Simulated against calculated time</h3>
+    <p class="small" id="bTime"></p>
+  </div>
+</section>
+
+<!-- 4 RACE -->
+<section class="tab" id="t-race" hidden>
+  <div class="card">
+    <div class="ctrl">
+      <label>Node model <select id="qModel"><option value="sp">single-port (paper's model)</option><option value="ap">all-port routers</option></select></label>
+      <label>Offered load <input type="range" id="qLoad" min="0" max="100" value="62"><span class="mono" id="qLoadV"></span></label>
+      <label>Speed <select id="qSpeed"><option value="0.5">0.5 ms/s</option><option value="1" selected>1 ms/s</option><option value="2">2 ms/s</option><option value="4">4 ms/s</option></select></label>
+      <button class="primary" id="qPlay">Pause</button><button id="qReset">Restart</button>
+    </div>
+    <div class="race">
+      <div><h4 style="color:var(--mb)">MBHTC, 96 nodes, 288 links</h4><canvas id="qC1" width="560" height="300"></canvas></div>
+      <div><h4 style="color:var(--hhc)">HHC, 96 nodes, 336 links</h4><canvas id="qC2" width="560" height="300"></canvas></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi mb"><div class="v" id="qL1">–</div><div class="l">MBHTC mean latency (ms)</div></div>
+      <div class="kpi hhc"><div class="v" id="qL2">–</div><div class="l">HHC mean latency (ms)</div></div>
+      <div class="kpi mb"><div class="v" id="qW1">–</div><div class="l">MBHTC messages waiting</div></div>
+      <div class="kpi hhc"><div class="v" id="qW2">–</div><div class="l">HHC messages waiting</div></div>
+    </div>
+    <svg id="qSpark" viewBox="0 0 700 150" aria-label="Mean latency over simulated time"></svg>
+    <div class="legend"><span><i class="sw" style="background:var(--mb)"></i>MBHTC</span><span><i class="sw" style="background:var(--hhc)"></i>HHC</span><span class="muted">mean latency of messages delivered in the last 4 ms of simulated time</span></div>
+  </div>
+  <div class="card">
+    <h2>Live simulation race</h2>
+    <p>Both networks have 96 processors and receive exactly the same kind of traffic: every node creates messages at random times (a Poisson process) for random destinations. Each dot is a 100 KB message travelling over one link; one hop takes 0.401 ms (store-and-forward), plus a 0.055 ms start-up at the source.</p>
+    <h3>What the model enforces</h3>
+    <ul class="small">
+      <li><b>Single-port:</b> a node sends at most one message and receives at most one at a time, also while forwarding. Other messages wait in a queue (node grows and turns orange).</li>
+      <li><b>All-port:</b> every link carries one message at a time in each direction; a node can use all its links at once.</li>
+      <li>Each hop goes to a random neighbour on a shortest path (randomised minimal routing).</li>
+    </ul>
+    <h3>What to watch</h3>
+    <p class="small">MBHTC messages need fewer hops (2.91 on average against 3.20 in HHC), so each message occupies the busy single ports for less time. Raise the load past about 0.45 messages per node per ms: HHC saturates first, its queues grow and its latency climbs, while MBHTC still keeps up. With all-port routers the difference shrinks, because HHC has 17% more links.</p>
+    <div class="narr" id="qNarr"></div>
+    <p class="small muted">The page runs the paper's simulator model in JavaScript. The live view starts empty, so the first few milliseconds show low latency for both networks.</p>
+  </div>
+</section>
+
+<!-- 5 SWEEP -->
+<section class="tab" id="t-sweep" hidden>
+  <div class="card">
+    <div class="ctrl">
+      <label>Node model <button id="wSP" class="on">single-port</button><button id="wAP">all-port</button></label>
+      <button class="primary" id="wRun">Run the sweep in this browser</button>
+      <div style="flex:1;min-width:120px" class="bar"><i id="wBar"></i></div><span class="small muted" id="wProg"></span>
+    </div>
+    <svg id="wChart" viewBox="0 0 700 360" aria-label="Mean latency against offered load"></svg>
+    <div class="legend" id="wLegend"></div>
+    <div class="tablewrap"><table id="wTable"></table></div>
+  </div>
+  <div class="card">
+    <h2>The paper's experiment, rerun here</h2>
+    <p>This is how the throughput results of the paper were measured. For each network and each offered load, messages are generated at random for a fixed time, the first 20% is discarded as warm-up, and the mean latency and the delivered throughput are recorded. The load is raised in geometric steps until the latency exceeds 60 times its low-load value: the network is then saturated.</p>
+    <h3>Reading the chart</h3>
+    <ul class="small">
+      <li>Dashed curves are the paper's published results; solid curves with dots are produced now in your browser with a different random seed.</li>
+      <li>A curve that stays flat further to the right belongs to a network that carries more traffic before it saturates.</li>
+      <li>Networks: MBHTC and HHC with 96 nodes, hypercube and crossed cube with 128 (their nearest size).</li>
+    </ul>
+    <h3>Saturation throughput</h3>
+    <p class="small">The table lists the highest delivered throughput (messages per node per ms). In the paper, single-port MBHTC carried 11% more than HHC and 27–28% more than DQ and the hypercube at this size; with all-port routers HHC, which has more links, was 3% ahead.</p>
+    <p class="small muted">The browser uses randomised minimal routing for all networks; the paper credited each network with the better of deterministic and randomised routing, so small differences are expected.</p>
+  </div>
+</section>
+</div>
+
+<script>
+const D = __DATA__;
+const HOP=0.401, TS=0.055, TH=0.001, MTW=0.4;
+const GRAY=[0,1,3,2];
+const P=D.labels.map(s=>[+s[0],+s[1]]);
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function gbits(g,m){let s='';for(let c=0;c<m;c++)s+=(g>>c)&1;return s}
+function bset(b,m){const a=[];for(let c=0;c<(m||4);c++)if(b>>c&1)a.push(c);return '{'+a.join(',')+'}'}
+function lab(x){return '('+P[x][0]+','+P[x][1]+')'}
+function nodeName(id,m){return gbits(Math.floor(id/12),m||4)+'·'+lab(id%12)}
+function rng(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+/* ---------------- graphs ---------------- */
+function graphMB(m,std){const B=D.bases[m],adj=[];for(let g=0;g<1<<m;g++)for(let x=0;x<12;x++){const L=D.cell[x].map(y=>g*12+y);const bb=std?Array.from({length:m},(_,k)=>1<<k):B[x];for(const b of bb)L.push((g^b)*12+D.bar[x]);adj.push(L)}return adj}
+const PRISM=[[1,2,3],[0,2,4],[0,1,5],[0,4,5],[1,3,5],[2,3,4]];
+function graphHHC(k){const adj=[];for(let g=0;g<1<<k;g++)for(let x=0;x<6;x++){const L=PRISM[x].map(y=>g*6+y);for(let i=0;i<k;i++)L.push((g^(1<<i))*6+x);adj.push(L)}return adj}
+function graphQ(n){const adj=[];for(let u=0;u<1<<n;u++){const L=[];for(let l=0;l<n;l++)L.push(u^(1<<l));adj.push(L)}return adj}
+const PAIR=[0,3,2,1];
+function cqNb(u,l){let v=u^(1<<l);for(let i=0;i<(l>>1);i++){const pr=(u>>(2*i))&3;v=(v&~(3<<(2*i)))|(PAIR[pr]<<(2*i))}return v}
+function graphCQ(n){const adj=[];for(let u=0;u<1<<n;u++){const L=[];for(let l=0;l<n;l++)L.push(cqNb(u,l));adj.push(L)}return adj}
+function bfsAll(adj){const N=adj.length,d=new Uint8Array(N*N).fill(255),q=new Int32Array(N);for(let s=0;s<N;s++){let h=0,t=0;q[t++]=s;d[s*N+s]=0;while(h<t){const u=q[h++],du=d[s*N+u];for(const v of adj[u])if(d[s*N+v]===255){d[s*N+v]=du+1;q[t++]=v}}}return d}
+function bfsPath(adj,s,t){const N=adj.length,par=new Int32Array(N).fill(-1),q=[s];par[s]=s;for(let h=0;h<q.length;h++){const u=q[h];if(u===t)break;for(const v of adj[u])if(par[v]<0){par[v]=u;q.push(v)}}const p=[t];while(p[p.length-1]!==s)p.push(par[p[p.length-1]]);return p.reverse()}
+const G4=graphMB(4,false), G4s=graphMB(4,true);
+let D4=null,D4s=null; function dists(){if(!D4){D4=bfsAll(G4);D4s=bfsAll(G4s)}}
+/* ---------------- network drawing (16 groups of 12) ---------------- */
+const SC=52;
+function groupXY(g){return [110+GRAY.indexOf(g&3)*180,92+GRAY.indexOf((g>>2)&3)*148]}
+function nodeXY(id){const g=Math.floor(id/12),x=id%12,[X,Y]=groupXY(g);return [X+D.pos[x][0]*SC,Y+D.pos[x][1]*SC]}
+class NetView{
+  constructor(svg,onClick){this.svg=svg;const base=el('g',{},svg);
+    for(let g=0;g<16;g++){const [X,Y]=groupXY(g);
+      for(let x=0;x<12;x++)for(const y of D.cell[x])if(x<y){const a=nodeXY(g*12+x),b=nodeXY(g*12+y);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'var(--edge)','stroke-width':1.2,'stroke-dasharray':y===D.bar[x]?'3 2':''},base)}
+      const t=el('text',{x:X,y:Y+0.8*SC+20,'text-anchor':'middle','font-size':12,'font-family':'var(--mono)'},base);t.textContent=gbits(g,4);t.style.fontFamily='var(--mono)'}
+    this.over=el('g',{},svg);this.ndg=el('g',{},svg);this.top=el('g',{},svg);this.c=[];
+    for(let id=0;id<192;id++){const [x,y]=nodeXY(id);const c=el('circle',{cx:x,cy:y,r:6,class:'nd'},this.ndg);c.dataset.id=id;
+      const ti=el('title',{},c);ti.textContent=nodeName(id);this.c.push(c);if(onClick)c.addEventListener('click',()=>onClick(id))}}
+  clear(){this.over.innerHTML='';this.top.innerHTML='';for(const c of this.c){c.style.fill='';c.style.stroke='';c.setAttribute('r',6);c.classList.remove('hl')}}
+  link(a,b,col,w,curve,dash){const p=nodeXY(a),q=nodeXY(b);const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1;const k=curve===undefined?0.12:curve;
+    const cx=mx-dy/L*L*k,cy=my+dx/L*L*k;return el('path',{d:`M${p[0]},${p[1]} Q${cx},${cy} ${q[0]},${q[1]}`,fill:'none',stroke:col,'stroke-width':w||1.6,'stroke-linecap':'round','stroke-dasharray':dash||'',opacity:0.9},this.over)}
+  mark(id,fill,r,stroke){const c=this.c[id];c.style.fill=fill;if(stroke)c.style.stroke=stroke;if(r)c.setAttribute('r',r);c.classList.add('hl')}
+  label(id,txt,col){const [x,y]=nodeXY(id);const t=el('text',{x:x+8,y:y-8,'font-size':11,'font-weight':600},this.top);t.textContent=txt;t.style.fill=col||'var(--fg)';return t}
+}
+const KC=['var(--k0)','var(--k1)','var(--k2)','var(--k3)'];
+/* =============== 1 STRUCTURE =============== */
+const S={std:false,pair:0,node:null};
+const sv=new NetView($('sNet'),id=>{S.node=id;drawS()});
+const PAIRS=[...Array(12).keys()].filter(x=>P[x][0]<P[x][1]);
+PAIRS.forEach((x,i)=>{const b=document.createElement('button');b.textContent=lab(x)+' '+lab(D.bar[x]);b.onclick=()=>{S.pair=i;S.node=null;drawS()};b.dataset.i=i;$('sPairs').appendChild(b)});
+$('sWireMB').onclick=()=>{S.std=false;drawS()};$('sWireStd').onclick=()=>{S.std=true;drawS()};
+function basisOf(x){return S.std?[1,2,4,8]:D.bases[4][x]}
+function drawS(){sv.clear();$('sWireMB').classList.toggle('on',!S.std);$('sWireStd').classList.toggle('on',S.std);
+  [...$('sPairs').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',+b.dataset.i===S.pair&&S.node===null));
+  const reach=new Set();for(let x=0;x<12;x++)for(const b of basisOf(x))reach.add(b);
+  let html='';
+  if(S.node===null){const x=PAIRS[S.pair],B=basisOf(x);
+    for(let g=0;g<16;g++)B.forEach((b,k)=>{sv.link(g*12+x,(g^b)*12+D.bar[x],KC[k],1.7)});
+    for(let g=0;g<16;g++){sv.mark(g*12+x,'var(--fg)');sv.mark(g*12+D.bar[x],'var(--fg)')}
+    html=`<b>Pair ${lab(x)} ${lab(D.bar[x])}</b> flips the bit-sets `+B.map((b,k)=>`<span class="chip" style="color:${KC[k]};border-color:${KC[k]}">${bset(b)}</span>`).join(' ')+`. Its 64 group links (coloured by bit-set) join the 32 black nodes, two per group, into a 5-dimensional hypercube.<br>`+
+      `All 48 group links leaving one group reach <b>${reach.size} of the 15 other groups</b> ${S.std?'(standard wiring: every pair uses the same single bits, so 12 links run in parallel to each neighbour).':'(MBHTC: every pair has its own bit-sets, so the links spread out).'}`;
+    $('sLegend').innerHTML=B.map((b,k)=>`<span><i class="sw" style="background:${KC[k]}"></i>flip ${bset(b)}</span>`).join('')+'<span class="muted">dashed: pair link inside the cell</span>';
+  }else{const id=S.node,g=Math.floor(id/12),x=id%12;sv.mark(id,'var(--mb)',8);
+    const rows=[];D.cell[x].forEach(y=>{const v=g*12+y;sv.link(id,v,'var(--fg)',2.2,0);sv.mark(v,'var(--fg)');rows.push(`cell link → ${lab(y)} in the same group`)});
+    basisOf(x).forEach((b,k)=>{const v=(g^b)*12+D.bar[x];sv.link(id,v,KC[k],2.4);sv.mark(v,KC[k]);rows.push(`<span style="color:${KC[k]}">group link: flip ${bset(b)}</span> → ${gbits(g^b,4)} ${lab(D.bar[x])}`)});
+    html=`<b>Node ${nodeName(id)}</b> has 7 neighbours:<ul>${rows.map(r=>'<li>'+r+'</li>').join('')}</ul>Every group link lands on the partner ${lab(D.bar[x])} of the next group, and the partner uses the same bit-sets, so each link can be travelled back.`;
+    $('sLegend').innerHTML='<span class="muted">Click another node, or choose a pair above to return.</span>'}
+  $('sNarr').innerHTML=html}
+drawS();
+/* =============== 2 ROUTING =============== */
+const rv=new NetView($('rNet'));
+['rSg','rDg'].forEach(i=>{for(let g=0;g<16;g++){const o=document.createElement('option');o.value=g;o.textContent=gbits(g,4);$(i).appendChild(o)}});
+['rSx','rDx'].forEach(i=>{for(let x=0;x<12;x++){const o=document.createElement('option');o.value=x;o.textContent=lab(x);$(i).appendChild(o)}});
+let rTimer=null;
+function rSel(){return [(+$('rSg').value)*12+(+$('rSx').value),(+$('rDg').value)*12+(+$('rDx').value)]}
+function rSet(s,t){$('rSg').value=Math.floor(s/12);$('rSx').value=s%12;$('rDg').value=Math.floor(t/12);$('rDx').value=t%12}
+function hopText(a,b){const ga=Math.floor(a/12),gb=Math.floor(b/12),xa=a%12,xb=b%12;
+  if(ga===gb)return `cell link in group ${gbits(ga,4)}: ${lab(xa)} → ${lab(xb)}`;
+  const f=ga^gb,k=D.bases[4][xa].indexOf(f);
+  return `<span style="color:${KC[k]}">group link of pair ${lab(xa)} ${lab(D.bar[xa])}</span>: flip ${bset(f)}, ${gbits(ga,4)} → ${gbits(gb,4)}, arrive at ${lab(xb)}`}
+function drawRoute(animate){dists();clearInterval(rTimer);rv.clear();const [s,t]=rSel();
+  if(s===t){$('rNarr').textContent='Choose two different nodes.';return}
+  const path=bfsPath(G4,s,t);const dstd=D4s[s*192+t];
+  $('rHops').textContent=path.length-1;$('rStd').textContent=dstd;
+  const used=new Set();for(let i=1;i<path.length;i++){const a=path[i-1];if(Math.floor(a/12)!==Math.floor(path[i]/12))used.add(a%12<D.bar[a%12]?a%12:D.bar[a%12])}
+  $('rNarr').innerHTML=`Shortest path from <b>${nodeName(s)}</b> to <b>${nodeName(t)}</b>: ${path.length-1} hops, using the group links of ${used.size} pair${used.size===1?'':'s'}. The address difference is ${gbits(Math.floor(s/12)^Math.floor(t/12),4)}; with standard links the same pair is ${dstd} hops apart${dstd>path.length-1?', because standard links flip one bit per hop':''}.`;
+  const ol=$('rSteps');ol.innerHTML='';const lis=[];for(let i=1;i<path.length;i++){const li=document.createElement('li');li.innerHTML=`<span class="mono">${i}.</span> `+hopText(path[i-1],path[i]);ol.appendChild(li);lis.push(li)}
+  rv.mark(s,'var(--mb)',8);rv.mark(t,'var(--done)',8);rv.label(s,'source','var(--mb)');rv.label(t,'target','var(--done)');
+  const drawHop=i=>{const a=path[i-1],b=path[i];const same=Math.floor(a/12)===Math.floor(b/12);const k=same?-1:D.bases[4][a%12].indexOf(Math.floor(a/12)^Math.floor(b/12));
+    rv.link(a,b,same?'var(--fg)':KC[k],3,same?0:0.12);if(i<path.length-1)rv.mark(b,'var(--fg)',6.5);lis.forEach((l,j)=>l.classList.toggle('cur',j===i-1))};
+  if(!animate||reduce){for(let i=1;i<path.length;i++)drawHop(i);lis.forEach(l=>l.classList.remove('cur'));return}
+  let i=1;drawHop(i);rTimer=setInterval(()=>{i++;if(i>=path.length){clearInterval(rTimer);return}drawHop(i)},900)}
+$('rPlay').onclick=()=>drawRoute(true);
+['rSg','rSx','rDg','rDx'].forEach(i=>$(i).onchange=()=>drawRoute(false));
+const rr=rng(7);
+$('rRand').onclick=()=>{let s=Math.floor(rr()*192),t=Math.floor(rr()*192);if(s===t)t=(t+37)%192;rSet(s,t);drawRoute(true)};
+$('rFar').onclick=()=>{dists();const s=1;let best=-1,bt=0;for(let t=0;t<192;t++){const sc=(D4s[s*192+t]-D4[s*192+t])*10+D4s[s*192+t];if(sc>best){best=sc;bt=t}}rSet(s,bt);drawRoute(true)};
+function drawHist(){dists();const H=bfsAll(graphHHC(5));const sets=[['MBHTC (deg 7)',D4,'var(--mb)'],['same cell, standard links (deg 7)',D4s,'var(--hq)'],['HHC (deg 8)',H,'var(--hhc)']];
+  const svg=$('rHist');svg.innerHTML='';const maxd=8,W=420,h0=130,x0=34,bw=(W-x0-10)/maxd;let mean=[];
+  const hs=sets.map(([n,d])=>{const c=new Array(maxd+1).fill(0);let tot=0,sum=0;for(let i=0;i<192;i++)for(let j=0;j<192;j++)if(i!==j){c[d[i*192+j]]++;tot++;sum+=d[i*192+j]}mean.push(sum/tot);return c.map(v=>v/tot)});
+  const ymax=0.45;for(let y=0;y<=0.4;y+=0.1){const yy=h0-y/ymax*110;el('line',{x1:x0,x2:W-8,y1:yy,y2:yy,stroke:'var(--line)'},svg);const t=el('text',{x:x0-4,y:yy+4,'text-anchor':'end','font-size':10},svg);t.textContent=Math.round(y*100)+'%'}
+  for(let d=1;d<=maxd;d++){sets.forEach(([n,_,col],k)=>{const v=hs[k][d];const x=x0+(d-1)*bw+4+k*(bw-8)/3;el('rect',{x,y:h0-v/ymax*110,width:(bw-8)/3-1,height:v/ymax*110,fill:col},svg)});const t=el('text',{x:x0+(d-0.5)*bw,y:h0+14,'text-anchor':'middle','font-size':10},svg);t.textContent=d}
+  const t=el('text',{x:x0,y:h0+30,'font-size':10.5},svg);t.textContent='hops →';
+  sets.forEach(([n,_,col],k)=>{const tt=el('text',{x:W-8,y:12+k*14,'text-anchor':'end','font-size':10.5},svg);tt.style.fill=col;tt.textContent=`${n}: mean ${mean[k].toFixed(2)}`})}
+/* =============== 3 BROADCAST =============== */
+const bv=new NetView($('bNet'));
+for(let x=0;x<12;x++){const o=document.createElement('option');o.value=x;o.textContent=lab(x);$('bSrc').appendChild(o)}
+$('bSrc').value=1;
+const B={mode:'o2a',step:0,steps:[],timer:null};
+function bitset(){return new Uint32Array(6)}
+function bsOr(a,b){for(let i=0;i<6;i++)a[i]|=b[i]}
+function pop(v){v=v-((v>>>1)&0x55555555);v=(v&0x33333333)+((v>>>2)&0x33333333);return(((v+(v>>>4))&0x0F0F0F0F)*0x01010101)>>>24}
+function bsCount(a){let c=0;for(let i=0;i<6;i++)c+=pop(a[i]);return c}
+function bsDiff(a,b){let c=0;for(let i=0;i<6;i++)c+=pop(a[i]&~b[i]);return c}
+function buildO2A(x){const Bx=D.bases[4][x];const src=x;let inf=new Set([src]);const steps=[];
+  Bx.forEach((b,k)=>{const sends=[...inf].map(v=>{const g=Math.floor(v/12),y=v%12;return [v,(g^b)*12+D.bar[y]]});sends.forEach(s=>inf.add(s[1]));
+    steps.push({sends,k,text:`<b>Step ${k+1}</b> (group phase): each of the ${sends.length} informed node${sends.length>1?'s':''} sends over the group link that flips <span class="chip" style="color:${KC[k]}">${bset(b)}</span>, basis vector ${k+1} of the source pair. Informed groups: ${sends.length} → ${2*sends.length}.`})});
+  const start={};for(const v of inf)start[Math.floor(v/12)]=v%12;
+  for(let t=0;t<4;t++){const sends=[];for(let g=0;g<16;g++){const x0=start[g];for(const [a,b] of D.o2a[x0][t]){const A=g*12+a,Bn=g*12+b;if(inf.has(A)&&!inf.has(Bn))sends.push([A,Bn]);else if(inf.has(Bn)&&!inf.has(A))sends.push([Bn,A])}}
+    sends.forEach(s=>inf.add(s[1]));const per=sends.length/16;
+    steps.push({sends,k:-1,text:`<b>Step ${5+t}</b> (cell phase): inside every group at once, the informed nodes pass the message along cell links; ${per} new node${per>1?'s':''} per group.`})}
+  return steps}
+function buildA2A(){const steps=[];D.a2a.forEach((mt,t)=>{const ex=[];for(let g=0;g<16;g++)for(const [a,b] of mt)ex.push([g*12+a,g*12+b]);steps.push({ex,k:-1,text:`<b>Step ${t+1}</b> (cell phase): every group exchanges along a perfect matching of the cell (thick links). The largest message in this step carries ${D.a2aPer[t]} of the original messages.`})});
+  for(let t=0;t<4;t++){const ex=[],seen=new Set();for(let g=0;g<16;g++)for(let x=0;x<12;x++){const id=g*12+x;if(seen.has(id))continue;const ord=P[x][0]<P[x][1]?D.bases[4][x]:D.bases[4][D.bar[x]];const v=(g^ord[t])*12+D.bar[x];ex.push([id,v]);seen.add(id);seen.add(v)}
+    steps.push({ex,k:t,text:`<b>Step ${6+t}</b> (group phase): every node exchanges everything it holds with its partner across group link ${t+1} of its pair's basis. The two never hold the same messages, so each doubles what it holds.`})}
+  return steps}
+function timeSchedule(steps,mode){const free=new Float64Array(192);const know=[];for(let i=0;i<192;i++){const s=bitset();if(mode==='a2a'||i===steps.src){s[i>>5]|=1<<(i&31)}know.push(s)}
+  for(const st of steps.list){for(const [a,b] of st){const t0=Math.max(free[a],free[b]);let m,dur;
+    if(mode==='o2a'){m=bsDiff(know[a],know[b]);dur=TS+TH+m*MTW;bsOr(know[b],know[a])}else{m=Math.max(bsDiff(know[a],know[b]),bsDiff(know[b],know[a]));dur=TS+TH+m*MTW;const u=bitset();bsOr(u,know[a]);bsOr(u,know[b]);know[a]=u;know[b]=u.slice()}
+    free[a]=free[b]=t0+dur}}
+  let ok=true;if(mode==='a2a'){for(const k of know)if(bsCount(k)!==192)ok=false}else{for(const k of know)if(bsCount(k)!==1)ok=false}
+  return {t:Math.max(...free),ok}}
+function setupB(){clearInterval(B.timer);$('bPlay').textContent='Play';B.step=0;const o2a=B.mode==='o2a';
+  $('bO2A').classList.toggle('on',o2a);$('bA2A').classList.toggle('on',!o2a);$('bSrcL').hidden=!o2a;
+  const x=+$('bSrc').value;B.steps=o2a?buildO2A(x):buildA2A();
+  $('bTitle').textContent=o2a?'One-to-all broadcasting':'All-to-all broadcasting';
+  $('bIntro').innerHTML=o2a?
+    `<p>One node must send one message to all 192 nodes. A node can send to only one neighbour per step, so the number of informed nodes can at most double each step: at least <b>⌈log₂192⌉ = 8 steps</b> are needed.</p><p>MBHTC reaches this minimum. In steps 1–4 the message travels between groups along the four group links of the source pair, a binomial tree that informs one node in each of the 16 groups. In steps 5–8 every group finishes on its own cell links, all groups at the same time.</p>`:
+    `<p>Every node starts with its own message and must end holding all 192. Nodes exchange in pairs; a node sends only the messages its partner does not yet have, so every node must receive at least 191 messages.</p><p>Steps 1–5 work inside every cell (no 4-step cell schedule exists); after them each node holds its group's 12 messages. Steps 6–9 then double the holdings across the four group links of each pair: 12 → 24 → 48 → 96 → 192. Colour shows how much of the 192 a node already holds.</p>`;
+  const list=B.steps.map(s=>s.sends||s.ex);const r=timeSchedule({list,src:x},B.mode);
+  const formula=o2a?8*(TS+TH+MTW):9*(TS+TH)+193*MTW;
+  $('bTime').innerHTML=`Executing this schedule message by message (each transfer starts as soon as both its nodes are free; a transfer of k messages takes t<sub>s</sub>+t<sub>h</sub>+k·M·t<sub>w</sub>) gives <b>${r.t.toFixed(3)} ms</b>${r.ok?', with every node holding the expected messages':''}. The paper's formula ${o2a?'(m+4)(t<sub>s</sub>+t<sub>h</sub>+M t<sub>w</sub>)':'(m+5)(t<sub>s</sub>+t<sub>h</sub>)+(N+1) M t<sub>w</sub>'} gives <b>${formula.toFixed(3)} ms</b>. They agree because the schedule is balanced: no node ever waits for another.`;
+  drawB()}
+function drawB(){bv.clear();const o2a=B.mode==='o2a',x=+$('bSrc').value;$('bCount').textContent=`step ${B.step} of ${B.steps.length}`;
+  if(o2a){const inf=new Set([x]);for(let i=0;i<B.step;i++)for(const [a,b] of B.steps[i].sends)inf.add(b);
+    for(const v of inf)bv.mark(v,'var(--done)');bv.mark(x,'var(--mb)',8);
+    if(B.step>0){const st=B.steps[B.step-1];for(const [a,b] of st.sends)bv.link(a,b,st.k>=0?KC[st.k]:'var(--fg)',st.k>=0?2.4:2.6,st.k>=0?0.12:0)}
+    $('bK1').textContent=inf.size;$('bK1l').textContent='nodes informed of 192';$('bK2').textContent=B.step+' / 8';$('bK2l').textContent='steps used / minimum possible';
+    $('bNarr').innerHTML=B.step===0?`The source is <b>${nodeName(x)}</b>. Press Step or Play.`:B.steps[B.step-1].text+(B.step===8?' <b>All 192 nodes are informed after 8 steps, the minimum.</b>':'')}
+  else{const know=[];for(let i=0;i<192;i++){const s=bitset();s[i>>5]|=1<<(i&31);know.push(s)}
+    for(let i=0;i<B.step;i++)for(const [a,b] of B.steps[i].ex){const u=bitset();bsOr(u,know[a]);bsOr(u,know[b]);know[a]=u;know[b]=u.slice()}
+    const held=bsCount(know[0]);
+    for(let v=0;v<192;v++){const f=bsCount(know[v])/192;bv.c[v].style.fill=`color-mix(in srgb, var(--done) ${Math.round(f*100)}%, var(--node))`}
+    if(B.step>0){const st=B.steps[B.step-1];const ex=st.k<0?st.ex:st.ex.filter(([a])=>a%12===1||a%12===D.bar[1]);for(const [a,b] of ex)bv.link(a,b,st.k>=0?KC[st.k]:'var(--fg)',st.k>=0?2.2:3,st.k>=0?0.12:0)}
+    $('bK1').textContent=held;$('bK1l').textContent='messages each node holds (of 192)';$('bK2').textContent=B.step+' / 9';$('bK2l').textContent='steps used';
+    $('bNarr').innerHTML=B.step===0?'Every node holds only its own message. Press Step or Play.':B.steps[B.step-1].text+(B.step>5?' (Drawn: the exchanges of the pair (0,1) (1,0) only; all pairs exchange at the same time.)':'')+(B.step===9?' <b>Every node now holds all 192 messages.</b>':'')}}
+$('bO2A').onclick=()=>{B.mode='o2a';setupB()};$('bA2A').onclick=()=>{B.mode='a2a';setupB()};$('bSrc').onchange=setupB;
+$('bNext').onclick=()=>{if(B.step<B.steps.length){B.step++;drawB()}};$('bPrev').onclick=()=>{if(B.step>0){B.step--;drawB()}};
+$('bReset').onclick=setupB;
+$('bPlay').onclick=()=>{if(B.timer){clearInterval(B.timer);B.timer=null;$('bPlay').textContent='Play';return}if(B.step>=B.steps.length)B.step=0;$('bPlay').textContent='Pause';
+  B.timer=setInterval(()=>{if(B.step>=B.steps.length){clearInterval(B.timer);B.timer=null;$('bPlay').textContent='Play';return}B.step++;drawB()},1300)};
+setupB();
+/* =============== simulator (same model as the paper) =============== */
+class Heap{constructor(){this.a=[]}push(e){const a=this.a;a.push(e);let i=a.length-1;while(i>0){const p=(i-1)>>1;if(a[p][0]<a[i][0]||(a[p][0]===a[i][0]&&a[p][1]<=a[i][1]))break;[a[p],a[i]]=[a[i],a[p]];i=p}}
+  pop(){const a=this.a,top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;const lt=(x,y)=>a[x][0]<a[y][0]||(a[x][0]===a[y][0]&&a[x][1]<a[y][1]);if(l<a.length&&lt(l,m))m=l;if(r<a.length&&lt(r,m))m=r;if(m===i)break;[a[m],a[i]]=[a[i],a[m]];i=m}}return top}
+  peek(){return this.a[0]}get size(){return this.a.length}}
+class Sim{
+  constructor(adj,dist,model,rate,seed,track){this.adj=adj;this.N=adj.length;this.dist=dist;this.model=model;this.rate=rate;this.r=rng(seed);this.t=0;this.h=new Heap();this.seq=0;this.track=track;
+    const N=this.N;this.q=Array.from({length:N},()=>[]);this.sb=new Uint8Array(N);this.rb=new Uint8Array(N);this.wait=Array.from({length:N},()=>[]);
+    this.lq=new Map();this.lb=new Map();this.fly=[];this.done=[];this.ndel=0;this.lsum=0;this.warm=0;
+    for(let s=0;s<N;s++)this.push(this.exp(),0,s,null)}
+  exp(){return -Math.log(1-this.r())/this.rate}
+  push(t,k,a,b,pk){this.h.push([t,this.seq++,k,a,b,pk])}
+  hop(a,d){const N=this.N,da=this.dist[a*N+d],c=this.adj[a].filter(u=>this.dist[u*N+d]===da-1);return c[Math.floor(this.r()*c.length)]}
+  trySend(a,t){if(this.sb[a]||!this.q[a].length)return;const pk=this.q[a][0],b=this.hop(a,pk.d);
+    if(this.rb[b]){if(!this.wait[b].includes(a))this.wait[b].push(a);return}
+    this.q[a].shift();this.sb[a]=this.rb[b]=1;this.push(t+HOP,2,a,b,pk);if(this.track)this.fly.push([a,b,t,t+HOP])}
+  linkSend(a,b,t){const k=a*this.N+b;if(this.lb.get(k))return;const Q=this.lq.get(k);if(!Q||!Q.length)return;const pk=Q.shift();this.lb.set(k,1);this.push(t+HOP,3,a,b,pk);if(this.track)this.fly.push([a,b,t,t+HOP])}
+  enq(a,pk,t){const b=this.hop(a,pk.d),k=a*this.N+b;if(!this.lq.has(k))this.lq.set(k,[]);this.lq.get(k).push(pk);this.linkSend(a,b,t)}
+  deliver(pk,t){if(pk.t0>=this.warm){this.ndel++;this.lsum+=t-pk.t0}if(this.track)this.done.push([t,t-pk.t0])}
+  run(tEnd){const h=this.h;while(h.size&&h.peek()[0]<=tEnd){const [t,,k,a,b,pk]=h.pop();
+    if(k===0){let d=Math.floor(this.r()*(this.N-1));if(d>=a)d++;this.push(t+TS,1,a,null,{t0:t,d});this.push(t+this.exp(),0,a,null)}
+    else if(k===1){if(this.model==='sp'){this.q[a].push(pk);this.trySend(a,t)}else this.enq(a,pk,t)}
+    else if(k===2){this.sb[a]=0;this.rb[b]=0;if(b===pk.d)this.deliver(pk,t);else{this.q[b].push(pk);this.trySend(b,t)}this.trySend(a,t);const w=this.wait[b];this.wait[b]=[];for(const x of w)this.trySend(x,t)}
+    else{this.lb.set(a*this.N+b,0);if(b===pk.d)this.deliver(pk,t);else this.enq(b,pk,t);this.linkSend(a,b,t)}}
+    this.t=tEnd;if(this.track)this.fly=this.fly.filter(f=>f[3]>tEnd)}
+  waiting(){if(this.model==='sp')return this.q.reduce((s,q)=>s+q.length,0);let s=0;for(const Q of this.lq.values())s+=Q.length;return s}
+  qlen(v){if(this.model==='sp')return this.q[v].length;let s=0;for(const u of this.adj[v]){const Q=this.lq.get(v*this.N+u);if(Q)s+=Q.length}return s}
+}
+/* =============== 4 RACE =============== */
+const GM3=graphMB(3,false), GH4=graphHHC(4);let DM3=null,DH4=null;
+const PRISMPOS=[[0,-1],[-0.87,0.5],[0.87,0.5],[0,-0.42],[-0.36,0.21],[0.36,0.21]];
+function layMB3(id){const g=Math.floor(id/12),x=id%12;return [70+GRAY.indexOf(g&3)*140+D.pos[x][0]*44, 62+((g>>2)&1)*128+D.pos[x][1]*44]}
+function layHHC(id){const g=Math.floor(id/6),x=id%6;return [70+GRAY.indexOf(g&3)*140+PRISMPOS[x][0]*30, 40+GRAY.indexOf((g>>2)&3)*72+PRISMPOS[x][1]*24]}
+const Q={sims:null,run:true,last:null,hist:[[],[]],raf:null};
+function loadVal(){const v=+$('qLoad').value/100;return $('qModel').value==='sp'?(0.05+v*0.6):(0.4+v*4.6)}
+function qInit(){if(!DM3){DM3=bfsAll(GM3);DH4=bfsAll(GH4)}const m=$('qModel').value,r=loadVal();$('qLoadV').textContent=r.toFixed(2)+' msg/node/ms';
+  Q.sims=[new Sim(GM3,DM3,m,r,11,true),new Sim(GH4,DH4,m,r,11,true)];Q.hist=[[],[]];Q.tAcc=0;qNarr()}
+function qNarr(){const m=$('qModel').value,r=loadVal();const satM=m==='sp'?0.514:4.42,satH=m==='sp'?0.463:4.54;
+  $('qNarr').innerHTML=`Offered load <b>${r.toFixed(2)}</b> messages per node per ms. In the paper's runs (uniform traffic, ${m==='sp'?'single-port':'all-port'}), MBHTC saturated at ${satM} and HHC at ${satH}. `+
+  (r<Math.min(satM,satH)*0.85?'Both networks keep up at this load; MBHTC shows the lower latency because its messages need fewer hops.':r<Math.max(satM,satH)?(satM>satH?'HHC is near or past its saturation point while MBHTC still keeps up: watch HHC queues and latency climb.':'MBHTC is near its limit here; with all-port routers HHC, which has more links, carries slightly more.'):'Both networks are past saturation; queues grow without bound in both, faster in the network with the lower saturation point.')}
+function qDrawNet(cv,sim,lay,cellAdj,cellN,col){const ctx=cv.getContext('2d'),W=cv.width,H=cv.height,dpr=cv.width/cv.clientWidth||1;ctx.clearRect(0,0,W,H);
+  const sx=W/560,sy=H/300;ctx.save();ctx.scale(sx,sy);
+  ctx.strokeStyle=css('--edge');ctx.lineWidth=0.7;ctx.globalAlpha=0.35;ctx.beginPath();
+  for(let v=0;v<sim.N;v++)for(const u of sim.adj[v])if(u>v&&Math.floor(u/cellN)!==Math.floor(v/cellN)){const a=lay(v),b=lay(u);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}
+  ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=1.1;ctx.beginPath();
+  for(let v=0;v<sim.N;v++)for(const u of sim.adj[v])if(u>v&&Math.floor(u/cellN)===Math.floor(v/cellN)){const a=lay(v),b=lay(u);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}
+  ctx.stroke();
+  const fg=css('--fg'),node=css('--node'),hot=css('--hhc');
+  for(let v=0;v<sim.N;v++){const [x,y]=lay(v),ql=sim.qlen(v);ctx.beginPath();ctx.arc(x,y,3.2+Math.min(ql,8)*0.9,0,6.3);ctx.fillStyle=ql>0?hot:node;ctx.globalAlpha=ql>0?Math.min(1,0.35+ql*0.15):1;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=fg;ctx.lineWidth=0.6;ctx.stroke()}
+  ctx.fillStyle=col;for(const [a,b,t0,t1] of sim.fly){const f=Math.max(0,Math.min(1,(sim.t-t0)/(t1-t0)));const p=lay(a),q=lay(b);ctx.beginPath();ctx.arc(p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f,2.6,0,6.3);ctx.fill()}
+  ctx.restore()}
+function qStats(){const out=[];Q.sims.forEach((s,i)=>{s.done=s.done.filter(d=>d[0]>s.t-4);const m=s.done.length?s.done.reduce((a,d)=>a+d[1],0)/s.done.length:NaN;out.push(m);Q.hist[i].push([s.t,m]);if(Q.hist[i].length>400)Q.hist[i].shift()});
+  $('qL1').textContent=isNaN(out[0])?'–':out[0].toFixed(2);$('qL2').textContent=isNaN(out[1])?'–':out[1].toFixed(2);$('qW1').textContent=Q.sims[0].waiting();$('qW2').textContent=Q.sims[1].waiting();
+  const svg=$('qSpark');svg.innerHTML='';const t1=Q.sims[0].t,t0=Math.max(0,t1-80),W=700,H=150,x0=40;let ym=3;Q.hist.forEach(h=>h.forEach(p=>{if(p[0]>=t0&&!isNaN(p[1]))ym=Math.max(ym,p[1])}));ym=Math.min(Math.ceil(ym),40);
+  for(let y=0;y<=ym;y+=Math.max(1,Math.round(ym/4))){const yy=H-20-y/ym*(H-35);el('line',{x1:x0,x2:W-5,y1:yy,y2:yy,stroke:'var(--line)'},svg);const t=el('text',{x:x0-5,y:yy+4,'text-anchor':'end','font-size':11},svg);t.textContent=y}
+  const tt=el('text',{x:W-5,y:H-4,'text-anchor':'end','font-size':11},svg);tt.textContent='simulated time (ms): '+t0.toFixed(0)+' – '+t1.toFixed(0);
+  ['var(--mb)','var(--hhc)'].forEach((c,i)=>{const pts=Q.hist[i].filter(p=>p[0]>=t0&&!isNaN(p[1])).map(p=>`${x0+(p[0]-t0)/Math.max(1,t1-t0)*(W-x0-5)},${H-20-Math.min(p[1],ym)/ym*(H-35)}`).join(' ');if(pts)el('polyline',{points:pts,fill:'none',stroke:c,'stroke-width':2},svg)})}
+function qResize(){['qC1','qC2'].forEach((id,i)=>{const cv=$(id),w=cv.clientWidth||560,dpr=window.devicePixelRatio||1;const h=i===0?w*0.5:w*0.55;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+'px'})}
+function qFrame(ts){if(location.hash.slice(1)!=='race'){Q.raf=null;Q.last=null;return}
+  if(Q.last!==null&&Q.run){const dt=Math.min(0.1,(ts-Q.last)/1000)*(+$('qSpeed').value);const tn=Q.sims[0].t+dt;Q.sims.forEach(s=>s.run(tn));Q.tAcc+=dt;if(Q.tAcc>0.25){Q.tAcc=0;qStats()}}
+  Q.last=ts;qDrawNet($('qC1'),Q.sims[0],layMB3,null,12,css('--mb'));qDrawNet($('qC2'),Q.sims[1],layHHC,null,6,css('--hhc'));Q.raf=requestAnimationFrame(qFrame)}
+function qStart(){qResize();if(!Q.sims)qInit();if(!Q.raf){Q.last=null;Q.raf=requestAnimationFrame(qFrame)}}
+$('qPlay').onclick=()=>{Q.run=!Q.run;$('qPlay').textContent=Q.run?'Pause':'Play'};
+$('qReset').onclick=()=>{qInit()};$('qModel').onchange=()=>{$('qLoad').value=62;qInit()};$('qLoad').oninput=()=>{qInit()};
+window.addEventListener('resize',()=>{if(location.hash==='#race')qResize()});
+if(reduce){Q.run=false;$('qPlay').textContent='Play'}
+/* =============== 5 SWEEP =============== */
+const W5={model:'sp',res:null,busy:false};
+const NETS=[['MBHTC','var(--mb)',()=>graphMB(3,false)],['HHC','var(--hhc)',()=>graphHHC(4)],['Crossed cube','var(--cq)',()=>graphCQ(7)],['Hypercube','var(--hq)',()=>graphQ(7)]];
+function geom(a,b,n){return Array.from({length:n},(_,i)=>+(a*Math.pow(b/a,i/(n-1))).toFixed(4))}
+function rates(m){return m==='sp'?geom(0.02,1.6,14):geom(0.05,12,15)}
+function drawSweep(){const svg=$('wChart');svg.innerHTML='';const m=W5.model,W=700,H=360,x0=52,y0=H-42,ymax=6,xmax=m==='sp'?0.6:5.2;
+  const X=v=>x0+v/xmax*(W-x0-14),Y=v=>y0-(Math.min(v,ymax)-1)/(ymax-1)*(y0-14);
+  for(let y=1;y<=ymax;y++){el('line',{x1:x0,x2:W-14,y1:Y(y),y2:Y(y),stroke:'var(--line)'},svg);const t=el('text',{x:x0-6,y:Y(y)+4,'text-anchor':'end','font-size':11},svg);t.textContent=y}
+  const step=m==='sp'?0.1:1;for(let x=0;x<=xmax+1e-9;x+=step){const t=el('text',{x:X(x),y:y0+16,'text-anchor':'middle','font-size':11},svg);t.textContent=(+x.toFixed(1))}
+  let t=el('text',{x:(x0+W)/2,y:H-6,'text-anchor':'middle','font-size':12},svg);t.textContent='offered load (messages per node per ms)';
+  t=el('text',{x:14,y:(y0)/2,'font-size':12,transform:`rotate(-90 14 ${y0/2})`,'text-anchor':'middle'},svg);t.textContent='mean latency (ms)';
+  const P5=D.paper[m==='sp'?'single-port':'all-port'];
+  NETS.forEach(([n,c])=>{const pp=P5[n];if(pp){const pts=pp.pts.filter(p=>p[0]<=xmax&&p[1]<ymax*1.4).map(p=>`${X(p[0])},${Y(p[1])}`).join(' ');el('polyline',{points:pts,fill:'none',stroke:c,'stroke-width':1.4,'stroke-dasharray':'5 4',opacity:0.85},svg)}
+    if(W5.res&&W5.res[n]){const r=W5.res[n].filter(p=>p[0]<=xmax);const pts=r.filter(p=>p[1]<ymax*1.4).map(p=>`${X(p[0])},${Y(p[1])}`).join(' ');el('polyline',{points:pts,fill:'none',stroke:c,'stroke-width':2.4},svg);
+      r.filter(p=>p[1]<=ymax).forEach(p=>el('circle',{cx:X(p[0]),cy:Y(p[1]),r:3,fill:c},svg))}});
+  $('wLegend').innerHTML=NETS.map(([n,c])=>`<span><i class="sw" style="background:${c}"></i>${n} (${n.startsWith('MB')||n==='HHC'?96:128} nodes)</span>`).join('')+'<span class="muted">dashed: paper · solid: this browser</span>';
+  const key=(m==='sp'?'single-port':'all-port')+'|uniform|96';const th=D.thr[key];
+  let rows=`<tr><th>Network</th><th>paper</th><th>this browser</th><th>vs MBHTC (paper)</th></tr>`;
+  NETS.forEach(([n])=>{const b=W5.res&&W5.res[n]?Math.max(...W5.res[n].map(p=>p[2])).toFixed(3):'–';const rel=n==='MBHTC'?'–':((th[n]/th['MBHTC']-1)*100).toFixed(0)+'%';rows+=`<tr><td>${n}</td><td>${th[n].toFixed(3)}</td><td>${b}</td><td>${rel}</td></tr>`});
+  $('wTable').innerHTML=rows;$('wSP').classList.toggle('on',m==='sp');$('wAP').classList.toggle('on',m==='ap')}
+async function runSweep(){if(W5.busy)return;W5.busy=true;$('wRun').disabled=true;const m=W5.model,R=rates(m),res={};let done=0;const total=NETS.length*R.length;
+  for(const [n,,mk] of NETS){const adj=mk(),dist=bfsAll(adj),N=adj.length;res[n]=[];let base=null;
+    for(const r of R){const sim=new Sim(adj,dist,m,r,7,false);const T=Math.max(250,4000/(N*r));sim.warm=T*0.2;
+      let t=0;while(t<T){t=Math.min(T,t+20);sim.run(t);await new Promise(z=>setTimeout(z,0))}
+      const mean=sim.ndel?sim.lsum/sim.ndel:Infinity,thr=sim.ndel/N/(T-sim.warm);res[n].push([r,mean,thr]);done++;
+      $('wBar').style.width=(100*done/total)+'%';$('wProg').textContent=`${n} at load ${r}`;W5.res=Object.assign({},W5.res&&W5.model===m?W5.res:{},res);drawSweep();
+      if(base===null)base=mean;if(mean>60*base)break}
+    done=NETS.indexOf(NETS.find(x=>x[0]===n))*R.length+R.length;$('wBar').style.width=(100*done/total)+'%'}
+  $('wProg').textContent='done';W5.busy=false;$('wRun').disabled=false}
+$('wSP').onclick=()=>{if(W5.busy)return;W5.model='sp';W5.res=null;drawSweep()};$('wAP').onclick=()=>{if(W5.busy)return;W5.model='ap';W5.res=null;drawSweep()};
+$('wRun').onclick=()=>{W5.res=null;runSweep()};
+drawSweep();
+/* =============== tabs =============== */
+const TABS=['structure','routing','broadcast','race','sweep'];let histDone=false,routeDone=false;
+function show(){let h=location.hash.slice(1);if(!TABS.includes(h))h='structure';TABS.forEach(t=>{$('t-'+t).hidden=t!==h});
+  [...$('nav').querySelectorAll('a')].forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false'));
+  if(h==='routing'){if(!routeDone){routeDone=true;$('rFar').click()}if(!histDone){histDone=true;drawHist()}}
+  if(h==='race')qStart()}
+window.addEventListener('hashchange',show);show();
+</script>

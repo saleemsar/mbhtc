@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "MBHTC: code and data for the Mixed-Basis Hyper Tetra-Cell"
+type: software
+version: 1.0.0
+date-released: 2026-12-12
+license: MIT
+authors:
+  - family-names: Alsaraireh
+    given-names: Saleem
+    affiliation: "Faculty of Information Technology, Middle East University, Amman, Jordan"
+  - family-names: Alhawari
+    given-names: Asem
+    affiliation: "Faculty of Information Technology, Middle East University, Amman, Jordan"
+  - family-names: Altarawni
+    given-names: Musab
+    affiliation: "Faculty of Information Technology, Middle East University, Amman, Jordan"
+keywords:
+  - interconnection network
+  - hybrid hypercube
+  - Cayley graph
+  - routing
+  - broadcasting
+  - simulation
