@@ -2,7 +2,7 @@
 
 Code, data and validation suite for the paper
 
-> S. Alsaraireh, A. Alhawari, M. Altarawni. *The Mixed-Basis Hyper Tetra-Cell: giving each cell node its own
+> S. Alsaraireh, J. Al-Saraireh, A. Alhawari, M. Altarawni, M. Al-Fayoumi. *The Mixed-Basis Hyper Tetra-Cell: giving each cell node its own
 > hypercube basis shortens a hybrid interconnection network.* Submitted to The Journal of Supercomputing (2026).
 
 Hybrid hypercube networks such as the hyper hexa-cell (HHC) place a small cell at every node of a hypercube, and every

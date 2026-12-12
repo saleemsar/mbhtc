@@ -9,12 +9,18 @@ authors:
   - family-names: Alsaraireh
     given-names: Saleem
     affiliation: "Faculty of Information Technology, Middle East University, Amman, Jordan"
+  - family-names: Al-Saraireh
+    given-names: Jaafer
+    affiliation: "King Hussein School of Computing Sciences, Princess Sumaya University for Technology, Amman, Jordan"
   - family-names: Alhawari
     given-names: Asem
     affiliation: "Faculty of Information Technology, Middle East University, Amman, Jordan"
   - family-names: Altarawni
     given-names: Musab
     affiliation: "Faculty of Information Technology, Middle East University, Amman, Jordan"
+  - family-names: Al-Fayoumi
+    given-names: Mustafa
+    affiliation: "King Hussein School of Computing Sciences, Princess Sumaya University for Technology, Amman, Jordan"
 keywords:
   - interconnection network
   - hybrid hypercube
